@@ -418,12 +418,14 @@
 
 <div id="addOverlay">
   <div class="editCard">
-    <div class="addTitle">➕ Tambah Obat Baru</div>
-    <p class="addDesc">Obat masuk ke daftar pada bagian yang dipilih, <b>sesuai urutan abjad</b>, diberi tanda <b>BARU</b>, dan nomor urut menyesuaikan otomatis. Setelah ditambah, klik sel nilainya untuk mengisi data — atau upload file yang memuat nama itu agar tersinkron otomatis. Untuk menghapusnya, klik tombol 🗑 di samping namanya.</p>
+    <div class="addTitle" id="addTitle">➕ Tambah Obat Baru</div>
+    <p class="addDesc" id="addDesc">Obat masuk ke daftar pada bagian yang dipilih, <b>sesuai urutan abjad</b>, diberi tanda <b>BARU</b>, dan nomor urut menyesuaikan otomatis. Setelah ditambah, klik sel nilainya untuk mengisi data — atau upload file yang memuat nama itu agar tersinkron otomatis. Untuk menghapusnya, klik tombol 🗑 di samping namanya.</p>
     <label for="addName">Nama Obat</label>
     <input type="text" id="addName" autocomplete="off" placeholder="mis. Morfin Inj 10 mg/ml">
+    <div id="addSectionRow">
     <label for="addSection">Bagian / Kelompok Besar</label>
     <select id="addSection"></select>
+    </div>
     <label for="addGroup">Bentuk / Kelompok Barang</label>
     <input type="text" id="addGroup" autocomplete="off" placeholder="mis. Injeksi, Tablet, Sirup — boleh kosong">
     <p id="addErr"></p>
@@ -1099,13 +1101,18 @@ if (typeof module !== 'undefined' && module.exports) {
      bulanan / tambahan. Setiap perencanaan berlabel kategori; daftar dan
      perencanaan aktif selalu per kategori aktif. Master obat sementara
      sama untuk semua kategori (master perencanaan utama = data sekarang)
-     sampai Hugo memberikan master bulanan/tambahan sendiri. */
+     sampai Hugo memberikan master bulanan/tambahan sendiri.
+     PEMBARUAN 2026-12-02: kategori tambahan kini punya format sendiri dari
+     Hugo — daftar KOSONG tanpa daftar induk (lihat buildEff/isTambahan). */
   var CATS = [
     { id: 'tahunan', label: 'Tahunan', icon: '📅' },
     { id: 'bulanan', label: 'Bulanan', icon: '🗓️' },
     { id: 'tambahan', label: 'Tambahan', icon: '➕' }
   ];
   function catLabel(id) { var c = CATS.find(function (x) { return x.id === id; }); return c ? c.label : 'Tahunan'; }
+  /* Perencanaan Tambahan punya format sendiri (permintaan Hugo 2026-12-02):
+     daftar barang KOSONG tanpa daftar induk, nama & kategori bebas diisi. */
+  function isTambahan() { return P().cat === 'tambahan'; }
   function ensureCats() {
     db.plannings.forEach(function (p) { if (!p.cat || !CATS.some(function (c) { return c.id === p.cat; })) p.cat = 'tahunan'; if (!p.rumus || typeof p.rumus !== 'object') p.rumus = { buffer: 25, lead: 1 }; });
     if (!db.activeCat || !CATS.some(function (c) { return c.id === db.activeCat; })) db.activeCat = 'tahunan';
@@ -1114,7 +1121,7 @@ if (typeof module !== 'undefined' && module.exports) {
     if (!act || act.cat !== db.activeCat) {
       var cand = db.plannings.filter(function (x) { return x.cat === db.activeCat; });
       if (!cand.length) {
-        var np = { id: 'P' + Date.now(), name: 'PERENCANAAN', layers: [], names: {}, added: [], seq: 0, deleted: [], cat: db.activeCat };
+        var np = { id: 'P' + Date.now(), name: db.activeCat === 'tambahan' ? 'PERENCANAAN TAMBAHAN' : 'PERENCANAAN', layers: [], names: {}, added: [], seq: 0, deleted: [], cat: db.activeCat };
         db.plannings.push(np); cand = [np];
       }
       var last = db.catLast[db.activeCat];
@@ -1152,6 +1159,17 @@ if (typeof module !== 'undefined' && module.exports) {
   MASTER.sheets[0].rows.forEach(function (r) { if (r.t === 'g') SECTIONS.push(r.name); });
   function buildEff() {
     return MASTER.sheets.map(function (s) {
+      /* Perencanaan Tambahan (format Hugo 2026-12-02): daftar KOSONG tanpa
+         daftar induk — hanya barang buatan pengguna (P().added) menurut
+         urutan ditambahkan, ditutup satu baris TOTAL, tanpa pita bagian.
+         Struktur sheet (judul/kolom) tetap meminjam sheet induk. */
+      if (P().cat === 'tambahan') {
+        var trows = P().added.map(function (a) {
+          return { t: 'd', id: a.id, no: a.no, name: a.name, group: a.group, added: true, section: '' };
+        });
+        trows.push({ t: 'T', id: null, no: null, name: 'TOTAL', group: '' });
+        return { name: s.name, titles: s.titles, titleCol: s.titleCol, colOffset: s.colOffset, headers: s.headers, headerRows: s.headerRows, footer: s.footer, rows: trows };
+      }
       /* baris induk yang dihapus dari perencanaan ini disaring keluar */
       var rows = s.rows.filter(function (r) {
         return !(r.t === 'd' && P().deleted.indexOf(r.id) >= 0);
@@ -1188,6 +1206,8 @@ if (typeof module !== 'undefined' && module.exports) {
      disembunyikan dari hasil cetak & unduhan Excel. */
   function dispTitles(sheet) {
     var ts = (sheet.titles || []).slice();
+    /* format Tambahan: baris judul ketiga cukup "BELANJA" (bukan "BELANJA OBAT") */
+    if (P().cat === 'tambahan') ts = ts.map(function (t) { return /^BELANJA OBAT$/i.test(String(t).trim()) ? 'BELANJA' : t; });
     if (ts.length) ts[ts.length - 1] = String(P().name || ts[ts.length - 1]).toUpperCase();
     if ((earlySession().role || '') !== 'admin') {
       ts = ts.filter(function (t) { return !/wahidin/i.test(t); });
@@ -1239,7 +1259,9 @@ if (typeof module !== 'undefined' && module.exports) {
     EFF.forEach(function (s) { s.rows.forEach(function (r) { if (String(r.id) === String(id)) rec = r; }); });
     if (!rec) return;
     var desc = rec.added
-      ? 'Obat tambahan buatanmu (bagian ' + rec.section + ').\nKosongkan nama lalu Simpan untuk MENGHAPUS obat ini dari daftar.'
+      ? (isTambahan()
+        ? 'Barang buatanmu di Perencanaan Tambahan ini.\nKosongkan nama lalu Simpan untuk MENGHAPUS barang ini dari daftar.'
+        : 'Obat tambahan buatanmu (bagian ' + rec.section + ').\nKosongkan nama lalu Simpan untuk MENGHAPUS obat ini dari daftar.')
       : 'Tersimpan di perangkat ini dan berlaku di seluruh tampilan, cetakan, dan unduhan Excel.\nNama asli dari daftar induk: ' + rec.name + '\nKosongkan untuk kembali ke nama asli.';
     var nv = await showEditDialog('✏️ Ubah Nama Obat', desc, dispName(rec));
     if (nv === null) return;
@@ -1297,12 +1319,15 @@ if (typeof module !== 'undefined' && module.exports) {
     var cl = $('catLabel'); if (cl) cl.textContent = catLabel(db.activeCat);
   }
   async function newPlanning() {
+    var tamb = db.activeCat === 'tambahan';
     var nv = await showEditDialog('➕ Perencanaan Baru',
-      'Buat perencanaan baru yang kosong, dari daftar induk yang sama.\nData perencanaan lain tidak berubah dan tidak ikut terbawa.\nNama ini juga menjadi judul perencanaan di file Excel hasil unduhan.',
-      'PERENCANAAN');
+      tamb
+        ? 'Buat Perencanaan Tambahan baru dengan daftar barang KOSONG (tanpa daftar induk) — barang ditambahkan sendiri, nama & kategori bebas diisi.\nData perencanaan lain tidak berubah dan tidak ikut terbawa.\nNama ini juga menjadi judul perencanaan di file Excel hasil unduhan.'
+        : 'Buat perencanaan baru yang kosong, dari daftar induk yang sama.\nData perencanaan lain tidak berubah dan tidak ikut terbawa.\nNama ini juga menjadi judul perencanaan di file Excel hasil unduhan.',
+      tamb ? 'PERENCANAAN TAMBAHAN' : 'PERENCANAAN');
     if (nv === null) return;
     nv = nv.trim().toUpperCase();
-    if (!nv) nv = 'PERENCANAAN';
+    if (!nv) nv = tamb ? 'PERENCANAAN TAMBAHAN' : 'PERENCANAAN';
     var p = { id: 'P' + Date.now(), name: nv, layers: [], names: {}, added: [], seq: 0, deleted: [], cat: db.activeCat };
     db.plannings.push(p);
     db.activeId = p.id;
@@ -1310,7 +1335,9 @@ if (typeof module !== 'undefined' && module.exports) {
     ui.col = ''; ui.dateA = ''; ui.dateB = '';
     refreshEff();
     save(); renderPlannings(); render();
-    $('upStatus').textContent = 'Perencanaan baru "' + p.name + '" dibuat dan sekarang aktif. Upload file Excel untuk mulai mengisinya.';
+    $('upStatus').textContent = tamb
+      ? 'Perencanaan baru "' + p.name + '" dibuat dan sekarang aktif. Daftarnya masih kosong — tambahkan barang lewat tombol ➕ Tambah Obat, atau upload file berisi nama barang agar barisnya dibuat otomatis.'
+      : 'Perencanaan baru "' + p.name + '" dibuat dan sekarang aktif. Upload file Excel untuk mulai mengisinya.';
   }
   function deletePlanning() {
     var list = db.plannings.filter(function (x) { return x.cat === db.activeCat; });
@@ -1334,6 +1361,13 @@ if (typeof module !== 'undefined' && module.exports) {
   }
   function openAddDialog() {
     $('addSection').innerHTML = SECTIONS.map(function (s) { return '<option value="' + esc(s) + '">' + esc(s) + '</option>'; }).join('');
+    /* Tambahan tidak memakai bagian: sembunyikan pemilih bagian & sesuaikan teks */
+    var tamb = isTambahan();
+    var sr = $('addSectionRow'); if (sr) sr.style.display = tamb ? 'none' : '';
+    var at = $('addTitle'); if (at) at.textContent = tamb ? '➕ Tambah Barang Baru' : '➕ Tambah Obat Baru';
+    var ad = $('addDesc'); if (ad) ad.innerHTML = tamb
+      ? 'Barang masuk ke daftar Perencanaan Tambahan ini, diberi tanda <b>BARU</b>, dan nomor urut menyesuaikan otomatis. Setelah ditambah, klik sel nilainya untuk mengisi data — atau upload file yang memuat nama itu agar tersinkron otomatis. Untuk menghapusnya, klik tombol 🗑 di samping namanya.'
+      : 'Obat masuk ke daftar pada bagian yang dipilih, <b>sesuai urutan abjad</b>, diberi tanda <b>BARU</b>, dan nomor urut menyesuaikan otomatis. Setelah ditambah, klik sel nilainya untuk mengisi data — atau upload file yang memuat nama itu agar tersinkron otomatis. Untuk menghapusnya, klik tombol 🗑 di samping namanya.';
     $('addName').value = '';
     $('addGroup').value = '';
     $('addErr').textContent = '';
@@ -1343,7 +1377,7 @@ if (typeof module !== 'undefined' && module.exports) {
   function closeAddDialog() { $('addOverlay').style.display = 'none'; }
   function submitAdd() {
     var name = $('addName').value.trim();
-    var section = $('addSection').value;
+    var section = isTambahan() ? '' : $('addSection').value;
     var group = $('addGroup').value.trim();
     if (!name) { $('addErr').textContent = 'Nama obat wajib diisi.'; return; }
     P().seq = (P().seq || 0) + 1;
@@ -1359,7 +1393,9 @@ if (typeof module !== 'undefined' && module.exports) {
     $('inSearch').value = name;
     ui.q = name;
     applyFilter();
-    $('upStatus').textContent = 'Obat ditambahkan ke perencanaan "' + P().name + '": ' + name + ' — masuk sesuai urutan abjad di bagian ' + section + ', diberi tanda BARU, dan nomor urut menyesuaikan otomatis. Tabel kini menampilkan obat itu; kosongkan kolom Cari untuk melihat semua. Klik sel nilainya untuk mengisi data; tombol 🗑 di samping namanya untuk menghapus baris.';
+    $('upStatus').textContent = isTambahan()
+      ? 'Barang ditambahkan ke perencanaan "' + P().name + '": ' + name + ' — diberi tanda BARU dan nomor urut menyesuaikan otomatis. Tabel kini menampilkan barang itu; kosongkan kolom Cari untuk melihat semua. Klik sel nilainya untuk mengisi data; tombol 🗑 di samping namanya untuk menghapus baris.'
+      : 'Obat ditambahkan ke perencanaan "' + P().name + '": ' + name + ' — masuk sesuai urutan abjad di bagian ' + section + ', diberi tanda BARU, dan nomor urut menyesuaikan otomatis. Tabel kini menampilkan obat itu; kosongkan kolom Cari untuk melihat semua. Klik sel nilainya untuk mengisi data; tombol 🗑 di samping namanya untuk menghapus baris.';
   }
 
   /* ---------- hapus 1 baris obat dari perencanaan ini ---------- */
@@ -1395,6 +1431,10 @@ if (typeof module !== 'undefined' && module.exports) {
   /* Hapus massal obat tambahan non-tablet dari perencanaan ini (permintaan Hugo
      2026-11-20: untuk project ini selain obat tablet jangan ditambahkan). */
   function cleanupNonTablet() {
+    /* Di Tambahan SEMUA barang adalah buatan pengguna (termasuk non-tablet
+       seperti cairan infus) — hapus massal ini akan mengosongkan daftarnya,
+       jadi dinonaktifkan khusus kategori tambahan. */
+    if (isTambahan()) { $('upStatus').textContent = 'Tombol 🧹 tidak berlaku untuk Perencanaan Tambahan — di sini semua barang memang ditambahkan sendiri, termasuk yang bukan tablet. Hapus satu per satu dengan tombol 🗑 bila perlu.'; return; }
     var victims = P().added.filter(function (a) { return !isTabletRec(a.name, a.group); });
     if (!victims.length) { $('upStatus').textContent = 'Tidak ada obat tambahan non-tablet di perencanaan "' + P().name + '".'; return; }
     if (!window.confirm('Hapus ' + victims.length + ' obat tambahan non-tablet dari perencanaan "' + P().name + '"? Obat tablet dan obat dari daftar induk tidak terpengaruh.')) return;
@@ -1875,6 +1915,29 @@ if (typeof module !== 'undefined' && module.exports) {
   }
   function autoAddCoded(res) {
     var addedNames = [];
+    /* Perencanaan Tambahan: daftarnya memang kosong & bebas, jadi SEMUA nama
+       unggahan yang belum ada dibuatkan barisnya (tanpa syarat kode/tablet),
+       supaya file format Tambahan yang diisi di luar (mis. WPS) langsung
+       tersinkron lengkap dengan nilainya. */
+    if (isTambahan()) {
+      (res.unmatchedRows || []).forEach(function (rec) {
+        var nm = normText(rec.name);
+        if (!nm) return;
+        var mk = normMatch(nm), gk = genericKey(nm);
+        var exists = P().added.some(function (a) { return normMatch(a.name) === mk; });
+        if (!exists) EFF.forEach(function (s) {
+          s.rows.forEach(function (r) {
+            if (r.t !== 'd' || exists) return;
+            if (normMatch(r.name) === mk || (gk && genericKey(r.name) === gk) || (gk && normMatch(r.name) === gk)) exists = true;
+          });
+        });
+        if (exists) return;
+        P().seq = (P().seq || 0) + 1;
+        P().added.push({ id: 'U' + P().seq, name: nm, section: '', group: normText(rec.group) || '' });
+        addedNames.push(nm);
+      });
+      return addedNames;
+    }
     (res.unmatchedRows || []).forEach(function (rec) {
       var nm = normText(rec.name);
       if (!nm || !hasSourceCode(rec.name)) return;
@@ -2023,7 +2086,7 @@ if (typeof module !== 'undefined' && module.exports) {
       Object.keys(layer.summary).forEach(function (sn) {
         var sm = layer.summary[sn];
         var colsTxt = Object.keys(sm.cols).map(function (c) { return c + ' ' + new Intl.NumberFormat('id-ID').format(sm.cols[c]) + ' sel'; }).join(', ');
-        parts.push(sn + ': ' + colsTxt + ' (' + new Intl.NumberFormat('id-ID').format(sm.matched) + ' barang cocok' + (sm.unmatched ? ', ' + sm.unmatched + ' nama tidak ada di daftar induk' : '') + (sm.autoAdded && sm.autoAdded.length ? ', +' + sm.autoAdded.length + ' obat berkode ditambahkan otomatis' : '') + (sm.summedExtra ? ', ' + sm.summedExtra + ' baris kembar digabung (dijumlahkan)' : '') + ')');
+        parts.push(sn + ': ' + colsTxt + ' (' + new Intl.NumberFormat('id-ID').format(sm.matched) + ' barang cocok' + (sm.unmatched ? ', ' + sm.unmatched + ' nama tidak ada di daftar induk' : '') + (sm.autoAdded && sm.autoAdded.length ? ', +' + sm.autoAdded.length + (isTambahan() ? ' barang ditambahkan otomatis' : ' obat berkode ditambahkan otomatis') : '') + (sm.summedExtra ? ', ' + sm.summedExtra + ' baris kembar digabung (dijumlahkan)' : '') + ')');
       });
       $('upStatus').textContent = 'Tersinkron ' + fmtTanggal(date) + ' dari ' + file.name + ' — ' + parts.join(' · ') + (skippedSheets.length ? ' · Sheet dilewati: ' + skippedSheets.join(', ') : '') + (parsedStore ? '' : ' (Catatan: file terlalu besar untuk disimpan di peramban — tombol Sinkronisasi Ulang tidak aktif untuk file ini.)');
       setLoading(true, 'Menyiapkan tampilan …');
@@ -2088,7 +2151,7 @@ if (typeof module !== 'undefined' && module.exports) {
     Object.keys(newSummary).forEach(function (sn) {
       var sm = newSummary[sn];
       var colsTxt = Object.keys(sm.cols).map(function (c) { return c + ' ' + new Intl.NumberFormat('id-ID').format(sm.cols[c]) + ' sel'; }).join(', ');
-      parts.push(sn + ': ' + colsTxt + ' (' + new Intl.NumberFormat('id-ID').format(sm.matched) + ' barang cocok' + (sm.unmatched ? ', ' + sm.unmatched + ' nama tidak ada di daftar induk' : '') + (sm.autoAdded && sm.autoAdded.length ? ', +' + sm.autoAdded.length + ' obat berkode ditambahkan otomatis' : '') + (sm.summedExtra ? ', ' + sm.summedExtra + ' baris kembar digabung (dijumlahkan)' : '') + ')');
+      parts.push(sn + ': ' + colsTxt + ' (' + new Intl.NumberFormat('id-ID').format(sm.matched) + ' barang cocok' + (sm.unmatched ? ', ' + sm.unmatched + ' nama tidak ada di daftar induk' : '') + (sm.autoAdded && sm.autoAdded.length ? ', +' + sm.autoAdded.length + (isTambahan() ? ' barang ditambahkan otomatis' : ' obat berkode ditambahkan otomatis') : '') + (sm.summedExtra ? ', ' + sm.summedExtra + ' baris kembar digabung (dijumlahkan)' : '') + ')');
     });
     $('upStatus').textContent = 'Sinkronisasi ulang selesai — aturan pencocokan terbaru diterapkan ke ' + lu.file + ' (' + fmtTanggal(lu.date) + ') — ' + parts.join(' · ');
     render();
@@ -2109,6 +2172,7 @@ if (typeof module !== 'undefined' && module.exports) {
     });
     $('modeLatest').className = 'tab' + (ui.mode === 'latest' ? ' on' : '');
     $('modeCompare').className = 'tab' + (ui.mode === 'compare' ? ' on' : '');
+    var bc = $('btnClean'); if (bc) bc.style.display = isTambahan() ? 'none' : '';
     $('compareCtl').style.display = ui.mode === 'compare' ? '' : 'none';
     $('onlyChangedWrap').style.display = ui.mode === 'compare' ? '' : 'none';
     if (ui.mode === 'latest') renderLatest(); else renderCompare();
@@ -2118,7 +2182,9 @@ if (typeof module !== 'undefined' && module.exports) {
 
   function renderLayers() {
     var info = EFF.map(function (s) { return s.name + ' ' + new Intl.NumberFormat('id-ID').format(countData(s)) + ' barang'; }).join(' · ');
-    $('masterInfo').textContent = 'Daftar induk tetap (dari ' + MASTER.source + '): ' + info + '. Nama barang & kategori tidak berubah oleh unggahan.' + (P().added.length ? ' Termasuk ' + P().added.length + ' obat tambahan buatanmu.' : '');
+    $('masterInfo').textContent = isTambahan()
+      ? 'Daftar khusus Perencanaan Tambahan (KOSONG, tanpa daftar induk): ' + info + '. Barang ditambahkan sendiri lewat tombol ➕ Tambah Obat, atau otomatis saat upload file yang memuat namanya; nama & kategori bebas diubah.'
+      : 'Daftar induk tetap (dari ' + MASTER.source + '): ' + info + '. Nama barang & kategori tidak berubah oleh unggahan.' + (P().added.length ? ' Termasuk ' + P().added.length + ' obat tambahan buatanmu.' : '');
     if (!P().layers.length) { $('layerList').innerHTML = '<span class="muted">Belum ada data yang disinkronkan. Upload file Excel berisi kolom nilai untuk mulai.</span>'; return; }
     var sorted = P().layers.slice().sort(function (a, b) { return b.ts - a.ts; });
     $('layerList').innerHTML = sorted.map(function (l) {
