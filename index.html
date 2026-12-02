@@ -2238,10 +2238,25 @@ if (typeof module !== 'undefined' && module.exports) {
      Bila item belum punya data pemakaian bulanan, hasil null dan pemanggil
      memakai nilai estimasi tersimpan (upload/isi manual) bila ada.
      Buffer & lead time diatur per perencanaan (bawaan 25% dan 1 bulan,
-     mengikuti contoh Kemenkes). */
+     mengikuti contoh Kemenkes).
+     CADANGAN DATA MANUAL (laporan Hugo 2026-12-02): usageStats sengaja
+     melewati lapisan "Edit manual", jadi data yang diisi manual penuh tidak
+     pernah menghasilkan estimasi. Bila item tidak punya riwayat unggahan
+     ber-Stok-Akhir, nilai terkini dipakai sebagai SATU periode
+     (B = Pemakaian terkini, rata-rata = B, ditandai manual: true). */
   function computeEstimasi(p, sheetName, latest, id) {
     var st = usageStats(p.layers, sheetName, id);
-    if (!st) return null;
+    var manual = false;
+    if (!st) {
+      var eSAk = latest['STOK AKHIR JUMLAH'] && latest['STOK AKHIR JUMLAH'][id];
+      var nSAk = eSAk ? toNum(eSAk.v) : null;
+      if (nSAk == null) return null;
+      var eSA = latest['STOK AWAL'] && latest['STOK AWAL'][id];
+      var eP = latest['PENERIMAAN JUMLAH'] && latest['PENERIMAAN JUMLAH'][id];
+      var nB = Math.abs((eSA ? (toNum(eSA.v) || 0) : 0) + (eP ? (toNum(eP.v) || 0) : 0) - nSAk);
+      st = { months: 1, total: nB, avg: nB };
+      manual = true;
+    }
     var r = p.rumus || { buffer: 25, lead: 1 };
     var B = st.total;
     var C = B * (Number(r.buffer) || 0) / 100;
@@ -2249,7 +2264,7 @@ if (typeof module !== 'undefined' && module.exports) {
     var eE = latest['STOK AKHIR JUMLAH'] && latest['STOK AKHIR JUMLAH'][id];
     var E = eE ? toNum(eE.v) : null;
     if (E == null) E = 0;
-    return { A: Math.max(0, Math.round(B + C + D - E)), avg: st.avg, months: st.months, B: B, C: C, D: D, E: E };
+    return { A: Math.max(0, Math.round(B + C + D - E)), avg: st.avg, months: st.months, B: B, C: C, D: D, E: E, manual: manual };
   }
 
   function renderLatest() {
@@ -2367,8 +2382,10 @@ if (typeof module !== 'undefined' && module.exports) {
           if (dc.canon.indexOf('ESTIMASI') === 0) {
             var esx = estimasi(rec.id);
             ctitle = esx
-              ? 'Rumus metode konsumsi: A = (B + C + D) − E. B = total pemakaian ' + fmtNum(Math.round(esx.B)) + ' dari ' + esx.months + ' bulan data (rata-rata ' + fmtNum(Math.round(esx.avg * 100) / 100) + '/bln, tanpa dikali 12); C buffer ' + fmtNum(Math.round(esx.C)) + '; D lead time ' + fmtNum(Math.round(esx.D)) + '; E sisa stok ' + fmtNum(esx.E) + ' → A = ' + fmtNum(esx.A) + '. Harga = Jumlah × Harga satuan.'
-              : 'Estimasi Kebutuhan dihitung otomatis (rumus metode konsumsi Kemenkes) begitu ada data pemakaian bulanan; sementara ini menampilkan nilai estimasi tersimpan bila ada.';
+              ? 'Rumus metode konsumsi: A = (B + C + D) − E. ' + (esx.manual
+                  ? 'B = pemakaian terkini ' + fmtNum(Math.round(esx.B)) + ' dari data manual (dianggap 1 periode, tanpa dikali 12)'
+                  : 'B = total pemakaian ' + fmtNum(Math.round(esx.B)) + ' dari ' + esx.months + ' bulan data (rata-rata ' + fmtNum(Math.round(esx.avg * 100) / 100) + '/bln, tanpa dikali 12)') + '; C buffer ' + fmtNum(Math.round(esx.C)) + '; D lead time ' + fmtNum(Math.round(esx.D)) + '; E sisa stok ' + fmtNum(esx.E) + ' → A = ' + fmtNum(esx.A) + '. Harga = Jumlah × Harga satuan.'
+              : 'Estimasi Kebutuhan dihitung otomatis (rumus metode konsumsi Kemenkes) begitu ada data pemakaian — dari unggahan bulanan, atau dari isi manual dengan Stok Akhir terisi; sementara ini menampilkan nilai estimasi tersimpan bila ada.';
           }
           cellsHtml += '<td class="num calc" title="' + esc(ctitle) + '">' + (v != null ? esc(fmtNum(v)) : '') + '</td>';
         } else {
