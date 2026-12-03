@@ -355,9 +355,8 @@
 
   <div class="card noprint">
     <h2>📤 Upload Data Baru (Excel)</h2>
-    <div id="dropZone"><span class="dz-btn">📄 CHOOSE FILES</span><span>atau seret file Excel (.xlsx / .xls / .csv) ke sini</span></div>
-    <input type="file" id="inFile" accept=".xlsx,.xls,.csv" style="display:none">
-    <div class="rowflex">
+    <div class="rowflex" style="margin-top:0">
+      <div id="dropZone" style="flex:1 1 320px"><span class="dz-btn">📄 CHOOSE FILES</span><span>atau seret file Excel (.xlsx / .xls / .csv) ke sini</span></div>
       <label for="inDate">Tanggal Data:</label>
       <input type="date" id="inDate">
       <label for="selTarget">Sheet Tujuan:</label>
@@ -367,6 +366,7 @@
         <option value="all">Semua sheet</option>
       </select>
     </div>
+    <input type="file" id="inFile" accept=".xlsx,.xls,.csv" style="display:none">
     <div style="margin-top:10px"><button type="button" id="btnNote" class="miniToggle">▸ Penjelasan cara upload</button></div>
     <p class="muted" id="upNote" style="display:none; margin:8px 0 0">Nama barang &amp; kategori barang mengikuti daftar induk dan <b>tidak berubah</b>. File yang di-upload boleh berisi kolom nilai apa saja — HARGA, STOK AWAL, PENERIMAAN (Jumlah/Harga), STOK AKHIR INSTALASI FARMASI (Jumlah/Harga), ESTIMASI KEBUTUHAN (Jumlah/Harga) — tiap kolom bisa di-upload tersendiri; hanya kolom yang terisi yang disinkronkan, dicocokkan menurut nama barang. <b>Kolom Harga yang berpasangan dengan Jumlah (Penerimaan Harga, Stok Akhir Harga, Estimasi Kebutuhan Harga) tidak perlu diisi</b> — otomatis dihitung dari Jumlah × Harga satuan, jadi cukup masukkan data Jumlah saja. Kolom Pemakaian juga tidak perlu diisi — dihitung otomatis dari Stok Awal + Penerimaan − Stok Akhir Instalasi Farmasi. Sel yang kosong di file berarti tidak ada pembaruan untuk sel itu. File ekspor dari sistem lain juga bisa langsung di-upload — kolom dikenali dari nama kolomnya, bukan posisinya, dan nama barang dicocokkan walau ada akhiran seperti "Ecat"/"Ekse". Nama format merek seperti "Arimidex (Anastrozole) Tab 1 mg" dicocokkan ke nama generik di dalam kurung. Bila satu obat muncul beberapa baris (mis. file FIFO per batch), nilainya <b>dijumlahkan</b> — khusus Harga satuan dipakai nilai terakhir. Nama berkode yang belum ada di daftar induk <b>otomatis ditambahkan — hanya obat tablet</b>: kode (Ekse)/(PS) masuk bagian NON BPJS FORKIT, akhiran Ecat masuk bagian FORNAS (bertanda BARU, bisa dihapus dengan tombol 🗑; tombol 🧹 di atas tabel menghapus massal obat tambahan non-tablet). Setelah aturan pencocokan diperbarui, file terakhir yang di-upload bisa diterapkan ulang dengan tombol <b>🔄 Sinkronisasi Ulang</b> di bawah ini — tanpa upload lagi.</p>
     <div id="upStatus"></div>
