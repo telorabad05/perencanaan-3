@@ -368,8 +368,6 @@
       <div id="dropZone" style="flex:1 1 260px"><span class="dz-btn">📄 Choose Files</span><span>atau seret file Excel (.xlsx / .xls / .csv) ke sini</span></div>
     </div>
     <input type="file" id="inFile" accept=".xlsx,.xls,.csv" style="display:none">
-    <div style="margin-top:10px"><button type="button" id="btnNote" class="miniToggle">▸ Penjelasan cara upload</button></div>
-    <p class="muted" id="upNote" style="display:none; margin:8px 0 0">Nama barang &amp; kategori barang mengikuti daftar induk dan <b>tidak berubah</b>. File yang di-upload boleh berisi kolom nilai apa saja — HARGA, STOK AWAL, PENERIMAAN (Jumlah/Harga), STOK AKHIR INSTALASI FARMASI (Jumlah/Harga), ESTIMASI KEBUTUHAN (Jumlah/Harga) — tiap kolom bisa di-upload tersendiri; hanya kolom yang terisi yang disinkronkan, dicocokkan menurut nama barang. <b>Kolom Harga yang berpasangan dengan Jumlah (Penerimaan Harga, Stok Akhir Harga, Estimasi Kebutuhan Harga) tidak perlu diisi</b> — otomatis dihitung dari Jumlah × Harga satuan, jadi cukup masukkan data Jumlah saja. Kolom Pemakaian juga tidak perlu diisi — dihitung otomatis dari Stok Awal + Penerimaan − Stok Akhir Instalasi Farmasi. Sel yang kosong di file berarti tidak ada pembaruan untuk sel itu. File ekspor dari sistem lain juga bisa langsung di-upload — kolom dikenali dari nama kolomnya, bukan posisinya, dan nama barang dicocokkan walau ada akhiran seperti "Ecat"/"Ekse". Nama format merek seperti "Arimidex (Anastrozole) Tab 1 mg" dicocokkan ke nama generik di dalam kurung. Bila satu obat muncul beberapa baris (mis. file FIFO per batch), nilainya <b>dijumlahkan</b> — khusus Harga satuan dipakai nilai terakhir. Nama berkode yang belum ada di daftar induk <b>otomatis ditambahkan — hanya obat tablet</b>: kode (Ekse)/(PS) masuk bagian NON BPJS FORKIT, akhiran Ecat masuk bagian FORNAS (bertanda BARU, bisa dihapus dengan tombol 🗑; tombol 🧹 di atas tabel menghapus massal obat tambahan non-tablet). Setelah aturan pencocokan diperbarui, file terakhir yang di-upload bisa diterapkan ulang dengan tombol <b>🔄 Sinkronisasi Ulang</b> di bawah ini — tanpa upload lagi.</p>
     <div id="upStatus"></div>
     <p class="muted" style="margin:8px 0 0"><span id="resyncInfo"></span></p>
   </div>
@@ -2763,11 +2761,6 @@ if (typeof module !== 'undefined' && module.exports) {
         dz.classList.toggle('over', ev === 'dragover');
         if (ev === 'drop' && e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
       });
-    });
-    $('btnNote').addEventListener('click', function () {
-      var n = $('upNote'), show = n.style.display === 'none';
-      n.style.display = show ? '' : 'none';
-      $('btnNote').textContent = show ? '▾ Sembunyikan penjelasan' : '▸ Penjelasan cara upload';
     });
     $('btnHist').addEventListener('click', function () {
       var b = $('histBody'), hide = b.style.display !== 'none';
