@@ -8,66 +8,69 @@
   :root { color-scheme: light; }
   * { box-sizing: border-box; }
   body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 18px;
-         font-family: "Segoe UI", system-ui, Arial, Helvetica, sans-serif; color: #22343d; position: relative; overflow: hidden;
-         background: linear-gradient(160deg, #a8d4f0 0%, #d8ecf9 55%, #eef7ee 100%); }
-  body::before { content: ""; position: absolute; width: 340px; height: 340px; border-radius: 50%;
-                 background: rgba(167, 139, 250, .55); filter: blur(50px); top: -90px; right: 6%; }
-  body::after { content: ""; position: absolute; width: 300px; height: 300px; border-radius: 50%;
-                background: rgba(251, 191, 36, .55); filter: blur(50px); bottom: -110px; left: 4%; }
-  .card { background: rgba(255, 255, 255, .55); border: 1px solid rgba(255, 255, 255, .85);
-          backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-          border-radius: 26px; box-shadow: 0 24px 60px rgba(31, 68, 95, .25);
-          padding: 34px 32px 28px; width: 92%; max-width: 380px; position: relative; z-index: 1; overflow: hidden;
+         font-family: "Segoe UI", system-ui, Arial, Helvetica, sans-serif; color: #3a2a24; position: relative;
+         background: radial-gradient(1100px 700px at 50% 0%, #4a3423 0%, #2e2019 55%, #1e150f 100%); }
+  .card { display: flex; width: 94%; max-width: 780px; overflow: hidden; position: relative;
+          background: #fbf7ec; border: 1px solid #e3d5b8; border-radius: 20px;
+          box-shadow: 0 30px 70px rgba(0, 0, 0, .5), 0 4px 18px rgba(0, 0, 0, .35);
           animation: fadeUp .35s ease both; }
   @keyframes fadeUp { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: none; } }
-  .card::before { content: ""; position: absolute; width: 230px; height: 230px; border-radius: 50%;
-                  background: rgba(167, 139, 250, .45); filter: blur(38px); top: -70px; right: -60px; }
-  .card::after { content: ""; position: absolute; width: 190px; height: 190px; border-radius: 50%;
-                 background: rgba(251, 191, 36, .45); filter: blur(36px); bottom: -80px; left: -50px; }
-  .card > * { position: relative; z-index: 1; }
-  h1 { font-size: 34px; font-weight: 800; color: #14232b; margin: 0; }
-  .sub { font-size: 13.5px; color: #5b6d76; margin: 8px 0 20px; }
+  .art { flex: 0 0 42%; background: #8a6a5a url('login-art.jpg') center / cover no-repeat; min-height: 560px; }
+  .panel { flex: 1 1 auto; padding: 36px 36px 28px; min-width: 0; }
+  h1 { font-family: Georgia, "Times New Roman", serif; font-size: 38px; font-weight: 700; letter-spacing: .14em;
+       color: #3a2a24; margin: 0; }
+  .dict { font-family: Georgia, "Times New Roman", serif; font-style: italic; font-size: 13px; color: #8a6a5a; margin: 6px 0 0; }
+  .sub { font-size: 13.5px; color: #7a675a; margin: 10px 0 20px; }
   .socialBtn { width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px;
-    padding: 12px; margin-top: 10px; font-size: 15px; font-weight: 600; color: #22343d;
-    background: #fff; border: 1px solid rgba(31, 68, 95, .14); border-radius: 999px; cursor: pointer;
-    box-shadow: 0 2px 8px rgba(31, 68, 95, .08); }
-  .socialBtn:hover { filter: brightness(.97); }
+    padding: 12px; margin-top: 10px; font-size: 15px; font-weight: 600; color: #3a2a24;
+    background: #fff; border: 1px solid #d8c9a8; border-radius: 999px; cursor: pointer;
+    box-shadow: 0 2px 8px rgba(58, 42, 36, .10); }
+  .socialBtn:hover { filter: brightness(.98); }
   .socialBtn svg { flex: 0 0 auto; }
   #btnGoogleWrap { margin-top: 10px; display: flex; justify-content: center; }
-  .orRow { display: flex; align-items: center; gap: 12px; margin: 18px 0 14px; color: #7b8f9a; font-size: 12px; font-weight: 700; letter-spacing: .12em; }
-  .orRow::before, .orRow::after { content: ""; flex: 1; height: 1px; background: rgba(31, 68, 95, .18); }
+  .orRow { display: flex; align-items: center; gap: 12px; margin: 18px 0 14px; color: #a08b74; font-size: 12px; font-weight: 700; letter-spacing: .12em; }
+  .orRow::before, .orRow::after { content: ""; flex: 1; height: 1px; background: #ddd0b2; }
   input[type="text"], input[type="password"] { width: 100%; font-size: 15px; padding: 13px 14px;
-    background: rgba(255, 255, 255, .65); border: 1.5px solid rgba(255, 255, 255, .95); border-radius: 14px;
-    color: #22343d; box-shadow: 0 2px 10px rgba(31, 68, 95, .08); }
-  input[type="text"]:focus, input[type="password"]:focus { border-color: #79bdf0; outline: none; }
-  input::placeholder { color: #8496a0; }
+    background: #fffdf6; border: 1.5px solid #d8c9a8; border-radius: 10px;
+    color: #3a2a24; box-shadow: inset 0 1px 3px rgba(58, 42, 36, .06); }
+  input[type="text"]:focus, input[type="password"]:focus { border-color: #9c4a1f; outline: none; }
+  input::placeholder { color: #b3a189; }
   .passWrap { position: relative; margin-top: 12px; }
   .passWrap input { padding-right: 44px; }
   #btnEye { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); background: transparent; border: none;
             padding: 4px 6px; font-size: 17px; cursor: pointer; line-height: 1; }
-  .rememberRow { display: flex; align-items: center; gap: 9px; margin: 16px 0 0; font-size: 13.5px; font-weight: 600; color: #40545f; cursor: pointer; }
+  .rememberRow { display: flex; align-items: center; gap: 9px; margin: 16px 0 0; font-size: 13.5px; font-weight: 600; color: #5d4a3d; cursor: pointer; }
   .rememberRow input { appearance: none; -webkit-appearance: none; width: 42px; height: 24px; flex: 0 0 auto;
-    border-radius: 99px; background: #cfdde6; border: none; margin: 0; padding: 0; position: relative; cursor: pointer;
-    box-shadow: inset 0 1px 3px rgba(31, 68, 95, .18); transition: background .2s ease; }
+    border-radius: 99px; background: #d8c9a8; border: none; margin: 0; padding: 0; position: relative; cursor: pointer;
+    box-shadow: inset 0 1px 3px rgba(58, 42, 36, .25); transition: background .2s ease; }
   .rememberRow input::after { content: ""; position: absolute; width: 18px; height: 18px; border-radius: 50%;
-    background: #fff; top: 3px; left: 3px; box-shadow: 0 1px 3px rgba(0, 0, 0, .25); transition: left .2s ease; }
-  .rememberRow input:checked { background: linear-gradient(90deg, #8fd18b, #d7e94a); }
+    background: #fffdf6; top: 3px; left: 3px; box-shadow: 0 1px 3px rgba(0, 0, 0, .25); transition: left .2s ease; }
+  .rememberRow input:checked { background: #9c4a1f; }
   .rememberRow input:checked::after { left: 21px; }
-  #loginErr { color: #c22f27; font-size: 13px; min-height: 18px; margin: 10px 0 0; }
-  #btnLogin { width: 100%; margin-top: 16px; padding: 13px; font-size: 16px; font-weight: bold; border: none; border-radius: 14px;
-    background: linear-gradient(90deg, #79bdf0 0%, #9fd48a 55%, #d7e94a 100%); color: #fff; cursor: pointer;
-    text-shadow: 0 1px 2px rgba(31, 68, 95, .25); }
-  #btnLogin:hover { filter: brightness(1.06); }
+  #loginErr { color: #a02318; font-size: 13px; min-height: 18px; margin: 10px 0 0; }
+  #btnLogin { width: 100%; margin-top: 16px; padding: 13px; font-size: 16px; font-weight: bold; border: none; border-radius: 10px;
+    background: #9c4a1f; color: #fdf6e3; cursor: pointer; letter-spacing: .04em;
+    box-shadow: 0 6px 16px rgba(156, 74, 31, .35); }
+  #btnLogin:hover { background: #b55627; }
   #btnLogin:disabled { opacity: .6; cursor: wait; }
-  .gate { margin: 18px 0 0; font-size: 11.5px; color: #7b8f9a; text-align: center; }
-  #wait { text-align: center; color: #40545f; font-size: 14.5px; padding: 30px 0; }
+  .gate { margin: 18px 0 0; font-size: 11.5px; color: #a08b74; text-align: center; }
+  #wait { text-align: center; color: #5d4a3d; font-size: 14.5px; padding: 30px 0; }
+  @media (max-width: 640px) {
+    .card { flex-direction: column; max-width: 420px; }
+    .art { flex: 0 0 190px; min-height: 190px; width: 100%; }
+    .panel { padding: 26px 24px 22px; }
+    h1 { font-size: 32px; }
+  }
 </style>
 </head>
 <body>
 <div class="card">
+  <div class="art" role="img" aria-label="Kolase estetika farmasi: pil, kapsul, dan peralatan laboratorium klasik"></div>
+  <div class="panel">
   <div id="wait">⏳ Memeriksa sesi…</div>
   <div id="form" style="display:none">
     <h1>Login</h1>
+    <p class="dict">perencanaan / (n.) — daftar kebutuhan obat &amp; alkes, disusun sebelum dibelanjakan.</p>
     <p class="sub">Selamat datang kembali — masuk untuk membuka Data Perencanaan Obat.</p>
     <div id="socialBlock">
       <div id="btnGoogleWrap"></div>
@@ -86,6 +89,7 @@
     <p id="loginErr"></p>
     <button type="button" id="btnLogin">Login</button>
     <p class="gate">🔒 Halaman ini hanya gerbang login — aplikasi &amp; data dimuat dari server setelah kamu masuk.</p>
+  </div>
   </div>
 </div>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
