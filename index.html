@@ -181,6 +181,46 @@
   .startItem .chev { margin-left: auto; color: #4dff9d; font-size: 20px; }
   .startFoot { margin-top: 30px; display: flex; flex-direction: column; align-items: center; gap: 7px; color: #5f7a68; }
   .startSince { letter-spacing: 4px; font-size: 11.5px; font-weight: 700; }
+  /* ---------- layar login: pastel glass (khusus #loginOverlay) ---------- */
+  #loginOverlay { background: linear-gradient(160deg, #a8d4f0 0%, #d8ecf9 55%, #eef7ee 100%); overflow: hidden; }
+  #loginOverlay::before { content: ""; position: absolute; width: 340px; height: 340px; border-radius: 50%;
+                          background: rgba(167, 139, 250, .55); filter: blur(50px); top: -90px; right: 6%; }
+  #loginOverlay::after { content: ""; position: absolute; width: 300px; height: 300px; border-radius: 50%;
+                         background: rgba(251, 191, 36, .55); filter: blur(50px); bottom: -110px; left: 4%; }
+  #loginOverlay .loginCard { background: rgba(255, 255, 255, .55); border: 1px solid rgba(255, 255, 255, .85);
+                             backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+                             border-radius: 26px; box-shadow: 0 24px 60px rgba(31, 68, 95, .25);
+                             color: #22343d; position: relative; z-index: 1; overflow: hidden; padding: 34px 32px 28px; }
+  #loginOverlay .loginCard::before { content: ""; position: absolute; width: 230px; height: 230px; border-radius: 50%;
+                                     background: rgba(167, 139, 250, .45); filter: blur(38px); top: -70px; right: -60px; }
+  #loginOverlay .loginCard::after { content: ""; position: absolute; width: 190px; height: 190px; border-radius: 50%;
+                                    background: rgba(251, 191, 36, .45); filter: blur(36px); bottom: -80px; left: -50px; }
+  #loginOverlay .loginCard > * { position: relative; z-index: 1; }
+  #loginOverlay .loginTitle { font-family: "Segoe UI", system-ui, Arial, sans-serif; text-align: left; font-size: 34px; font-weight: 800; color: #14232b; margin-top: 0; }
+  #loginOverlay .loginSub { text-align: left; font-size: 13.5px; color: #5b6d76; margin: 8px 0 20px; }
+  #loginOverlay .loginCard input[type="text"], #loginOverlay .loginCard input[type="password"] {
+    background: rgba(255, 255, 255, .65); border: 1.5px solid rgba(255, 255, 255, .95); border-radius: 14px;
+    padding: 13px 14px; color: #22343d; box-shadow: 0 2px 10px rgba(31, 68, 95, .08); }
+  #loginOverlay .loginCard input[type="text"]:focus, #loginOverlay .loginCard input[type="password"]:focus { border-color: #79bdf0; outline: none; }
+  #loginOverlay .loginCard input::placeholder { color: #8496a0; }
+  #loginOverlay .passWrap { position: relative; margin-top: 12px; }
+  #loginOverlay .passWrap input { padding-right: 44px; }
+  #btnEye { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); background: transparent; border: none;
+            box-shadow: none; padding: 4px 6px; font-size: 17px; cursor: pointer; line-height: 1; }
+  #btnEye:hover { background: transparent; border: none; transform: translateY(-50%); }
+  #loginOverlay .rememberRow { display: flex; align-items: center; gap: 9px; margin: 16px 0 0; font-size: 13.5px; font-weight: 600; color: #40545f; cursor: pointer; }
+  #loginOverlay .rememberRow input { appearance: none; -webkit-appearance: none; width: 42px; height: 24px; flex: 0 0 auto;
+    border-radius: 99px; background: #cfdde6; border: none; margin: 0; padding: 0; position: relative; cursor: pointer;
+    box-shadow: inset 0 1px 3px rgba(31, 68, 95, .18); transition: background .2s ease; }
+  #loginOverlay .rememberRow input::after { content: ""; position: absolute; width: 18px; height: 18px; border-radius: 50%;
+    background: #fff; top: 3px; left: 3px; box-shadow: 0 1px 3px rgba(0, 0, 0, .25); transition: left .2s ease; }
+  #loginOverlay .rememberRow input:checked { background: linear-gradient(90deg, #8fd18b, #d7e94a); }
+  #loginOverlay .rememberRow input:checked::after { left: 21px; }
+  #loginOverlay #loginErr { color: #c22f27; }
+  #loginOverlay #btnLogin { background: linear-gradient(90deg, #79bdf0 0%, #9fd48a 55%, #d7e94a 100%); color: #fff;
+    border: none; border-radius: 14px; padding: 13px; font-size: 16px; margin-top: 16px;
+    text-shadow: 0 1px 2px rgba(31, 68, 95, .25); }
+  #loginOverlay #btnLogin:hover { background: linear-gradient(90deg, #79bdf0 0%, #9fd48a 55%, #d7e94a 100%); filter: brightness(1.06); }
   @page { size: landscape; margin: 10mm; }
   @media print {
     .noprint { display: none !important; }
@@ -214,15 +254,16 @@
 <body>
 <div id="loginOverlay">
   <div class="loginCard">
-    <div class="loginIcon">🔐</div>
-    <div class="loginTitle">Data Perencanaan Obat</div>
-    <p class="loginSub">Masuk dulu untuk melihat data.</p>
-    <label for="inUser">Username</label>
-    <input type="text" id="inUser" autocomplete="username" placeholder="username">
-    <label for="inPass">Kata Sandi</label>
-    <input type="password" id="inPass" autocomplete="current-password" placeholder="kata sandi">
+    <div class="loginTitle">Login</div>
+    <p class="loginSub">Selamat datang kembali — masuk untuk membuka Data Perencanaan Obat.</p>
+    <input type="text" id="inUser" autocomplete="username" placeholder="Username">
+    <div class="passWrap">
+      <input type="password" id="inPass" autocomplete="current-password" placeholder="Kata Sandi">
+      <button type="button" id="btnEye" aria-label="Tampilkan kata sandi">👁</button>
+    </div>
+    <label class="rememberRow" for="chkRemember"><input type="checkbox" id="chkRemember" checked><span>Remember me</span></label>
     <p id="loginErr"></p>
-    <button type="button" id="btnLogin">🔓 Masuk</button>
+    <button type="button" id="btnLogin">Login</button>
   </div>
 </div>
 <div id="settingsOverlay">
@@ -1081,6 +1122,18 @@ if (typeof module !== 'undefined' && module.exports) {
       return { get: function (k) { return Object.prototype.hasOwnProperty.call(mem, k) ? mem[k] : null; }, set: function (k, v) { mem[k] = String(v); }, remove: function (k) { delete mem[k]; } };
     }
   })();
+  /* Penyimpanan sesi SAJA (sessionStorage): dipakai sesi login bila
+     "Remember me" tidak dicentang — sesi hilang saat tab/browser ditutup. */
+  var sessionStore = (function () {
+    try {
+      var t = '__dp_test_s__';
+      sessionStorage.setItem(t, '1'); sessionStorage.removeItem(t);
+      return { get: function (k) { return sessionStorage.getItem(k); }, set: function (k, v) { sessionStorage.setItem(k, v); }, remove: function (k) { sessionStorage.removeItem(k); } };
+    } catch (e) {
+      var mem = {};
+      return { get: function (k) { return Object.prototype.hasOwnProperty.call(mem, k) ? mem[k] : null; }, set: function (k, v) { mem[k] = String(v); }, remove: function (k) { delete mem[k]; } };
+    }
+  })();
   /* Identitas sesi — data lokal & cloud TERPISAH per pengguna.
      Mode Google: teks penanda diganti server saat aplikasi dikirim.
      Edisi web: dibaca dari sesi tersimpan di perangkat. */
@@ -1093,6 +1146,7 @@ if (typeof module !== 'undefined' && module.exports) {
   function earlySession() {
     if (HOSTED) return { token: SESSION_TOKEN, user: SESSION_USER, role: SESSION_ROLE };
     try { var s = JSON.parse(store.get(SESSIONKEY) || 'null'); if (s && s.token) return s; } catch (e) {}
+    try { var s2 = JSON.parse(sessionStore.get(SESSIONKEY) || 'null'); if (s2 && s2.token) return s2; } catch (e) {}
     return { token: '', user: '', role: '' };
   }
   var APP_USER = earlySession().user || '';
@@ -1706,7 +1760,15 @@ if (typeof module !== 'undefined' && module.exports) {
       .then(function (r) { return r.json(); })
       .then(function (res) {
         if (res && res.ok && res.token) {
-          try { store.set(SESSIONKEY, JSON.stringify({ token: res.token, user: res.user || u, role: res.role || '' })); } catch (e) {}
+          /* "Remember me" dicentang → sesi disimpan menetap (localStorage);
+             tidak dicentang → sesi hanya di sessionStorage (hilang saat
+             tab/browser ditutup). */
+          var remember = !$('chkRemember') || $('chkRemember').checked;
+          var sess = JSON.stringify({ token: res.token, user: res.user || u, role: res.role || '' });
+          try {
+            if (remember) { store.set(SESSIONKEY, sess); sessionStore.remove(SESSIONKEY); }
+            else { sessionStore.set(SESSIONKEY, sess); store.remove(SESSIONKEY); }
+          } catch (e) {}
           $('loginErr').textContent = 'Berhasil masuk — memuat ulang …';
           /* Muat ulang agar aplikasi mulai sebagai pengguna ini:
              data lokal per pengguna + layar awal. */
@@ -1726,7 +1788,7 @@ if (typeof module !== 'undefined' && module.exports) {
       return;
     }
     var t = webToken();
-    try { store.remove(TOKENKEY); store.remove(SESSIONKEY); } catch (e) {}
+    try { store.remove(TOKENKEY); store.remove(SESSIONKEY); sessionStore.remove(SESSIONKEY); } catch (e) {}
     if (t) { try { fetch(BRIDGE_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ action: 'logout', token: t }) }).catch(function () {}); } catch (e) {} }
     location.reload();
   }
@@ -1841,7 +1903,7 @@ if (typeof module !== 'undefined' && module.exports) {
   function sesiExpired_() {
     cloudStatus('🔒 Sesi berakhir — silakan login ulang.');
     if (HOSTED) { setTimeout(backToLogin, 1200); return; }
-    try { store.remove(TOKENKEY); store.remove(SESSIONKEY); } catch (e) {}
+    try { store.remove(TOKENKEY); store.remove(SESSIONKEY); sessionStore.remove(SESSIONKEY); } catch (e) {}
     refreshAuthGate();
   }
   /* Kembali ke halaman login Google: arahkan bingkai ke alamat /exec
@@ -2812,6 +2874,12 @@ if (typeof module !== 'undefined' && module.exports) {
     $('btnAdd').addEventListener('click', openAddDialog);
     $('btnClean').addEventListener('click', cleanupNonTablet);
     $('btnLogin').addEventListener('click', tryLogin);
+    var btnEye = $('btnEye');
+    if (btnEye) btnEye.addEventListener('click', function () {
+      var inp = $('inPass'), show = inp.type === 'password';
+      inp.type = show ? 'text' : 'password';
+      btnEye.textContent = show ? '🙈' : '👁';
+    });
     $('inPass').addEventListener('keydown', function (e) { if (e.key === 'Enter') tryLogin(); });
     $('inUser').addEventListener('keydown', function (e) { if (e.key === 'Enter') tryLogin(); });
     $('btnLogout').addEventListener('click', doLogout);
