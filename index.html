@@ -27,6 +27,15 @@
   .card > * { position: relative; z-index: 1; }
   h1 { font-size: 34px; font-weight: 800; color: #14232b; margin: 0; }
   .sub { font-size: 13.5px; color: #5b6d76; margin: 8px 0 20px; }
+  .socialBtn { width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px;
+    padding: 12px; margin-top: 10px; font-size: 15px; font-weight: 600; color: #22343d;
+    background: #fff; border: 1px solid rgba(31, 68, 95, .14); border-radius: 999px; cursor: pointer;
+    box-shadow: 0 2px 8px rgba(31, 68, 95, .08); }
+  .socialBtn:hover { filter: brightness(.97); }
+  .socialBtn svg { flex: 0 0 auto; }
+  #btnGoogleWrap { margin-top: 10px; display: flex; justify-content: center; }
+  .orRow { display: flex; align-items: center; gap: 12px; margin: 18px 0 14px; color: #7b8f9a; font-size: 12px; font-weight: 700; letter-spacing: .12em; }
+  .orRow::before, .orRow::after { content: ""; flex: 1; height: 1px; background: rgba(31, 68, 95, .18); }
   input[type="text"], input[type="password"] { width: 100%; font-size: 15px; padding: 13px 14px;
     background: rgba(255, 255, 255, .65); border: 1.5px solid rgba(255, 255, 255, .95); border-radius: 14px;
     color: #22343d; box-shadow: 0 2px 10px rgba(31, 68, 95, .08); }
@@ -60,6 +69,14 @@
   <div id="form" style="display:none">
     <h1>Login</h1>
     <p class="sub">Selamat datang kembali — masuk untuk membuka Data Perencanaan Obat.</p>
+    <div id="socialBlock">
+      <div id="btnGoogleWrap"></div>
+      <button type="button" class="socialBtn" id="btnApple">
+        <svg width="17" height="20" viewBox="0 0 384 512" aria-hidden="true"><path fill="#111" d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z"/></svg>
+        <span>Continue with Apple</span>
+      </button>
+      <div class="orRow">OR</div>
+    </div>
     <input type="text" id="inUser" autocomplete="username" placeholder="Username">
     <div class="passWrap">
       <input type="password" id="inPass" autocomplete="current-password" placeholder="Kata Sandi">
@@ -71,10 +88,12 @@
     <p class="gate">🔒 Halaman ini hanya gerbang login — aplikasi &amp; data dimuat dari server setelah kamu masuk.</p>
   </div>
 </div>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 <script>
 (function () {
   'use strict';
   var BRIDGE = 'https://script.google.com/macros/s/AKfycbwh9-9qjs2qHupFj9b-uvXrfZCx0u0VYt3yzwEIYa4KPYXbU2HCO9RHAA-rNyu_F9wOAw/exec';
+  var GCLIENT = '710663989042-e2b27unfgb6f989d653mahbjkjirf6vf.apps.googleusercontent.com';
   var TOKENKEY = 'dataPerencanaanToken.v1';
   var SESSIONKEY = 'dataPerencanaanSession.v1';
   function $(id) { return document.getElementById(id); }
@@ -101,30 +120,48 @@
       return false;
     }).catch(function () { return false; });
   }
+  function acceptToken(token) {
+    try {
+      if ($('chkRemember').checked) { localStorage.setItem(TOKENKEY, token); sessionStorage.removeItem(TOKENKEY); }
+      else { sessionStorage.setItem(TOKENKEY, token); localStorage.removeItem(TOKENKEY); }
+    } catch (e) {}
+    $('loginErr').style.color = '#40545f';
+    $('loginErr').textContent = 'Berhasil masuk — memuat aplikasi …';
+    loadApp(token).then(function (ok) {
+      if (!ok) { $('loginErr').style.color = ''; $('loginErr').textContent = 'Gagal memuat aplikasi dari server. Coba lagi.'; }
+    });
+  }
   function tryLogin() {
     var u = $('inUser').value.trim(), p = $('inPass').value;
     if (!u || !p) { $('loginErr').textContent = 'Isi username dan kata sandi dulu.'; return; }
     var b = $('btnLogin');
     b.disabled = true; $('loginErr').textContent = 'Memeriksa ke server …';
     post({ action: 'login', user: u, pass: p }).then(function (res) {
-      if (res && res.ok && res.token) {
-        try {
-          if ($('chkRemember').checked) { localStorage.setItem(TOKENKEY, res.token); sessionStorage.removeItem(TOKENKEY); }
-          else { sessionStorage.setItem(TOKENKEY, res.token); localStorage.removeItem(TOKENKEY); }
-        } catch (e) {}
-        $('loginErr').textContent = 'Berhasil masuk — memuat aplikasi …';
-        loadApp(res.token).then(function (ok) {
-          b.disabled = false;
-          if (!ok) $('loginErr').textContent = 'Gagal memuat aplikasi dari server. Coba lagi.';
-        });
-      } else {
-        b.disabled = false;
-        $('loginErr').textContent = (res && res.error) || 'Username atau kata sandi salah. Coba lagi.';
-      }
+      b.disabled = false;
+      if (res && res.ok && res.token) { acceptToken(res.token); }
+      else { $('loginErr').textContent = (res && res.error) || 'Username atau kata sandi salah. Coba lagi.'; }
     }).catch(function () {
       b.disabled = false;
       $('loginErr').textContent = 'Tidak dapat terhubung ke server. Periksa internet, lalu coba lagi.';
     });
+  }
+  function onGoogleCredential(resp) {
+    if (!resp || !resp.credential) return;
+    $('loginErr').style.color = '#40545f';
+    $('loginErr').textContent = 'Memeriksa akun Google ke server …';
+    post({ action: 'googlelogin', idtoken: resp.credential }).then(function (res) {
+      if (res && res.ok && res.token) { acceptToken(res.token); }
+      else { $('loginErr').style.color = ''; $('loginErr').textContent = (res && res.error) || 'Login Google gagal. Coba lagi.'; }
+    }).catch(function () {
+      $('loginErr').style.color = '';
+      $('loginErr').textContent = 'Tidak dapat terhubung ke server. Periksa internet, lalu coba lagi.';
+    });
+  }
+  function initGoogle() {
+    if (!GCLIENT || GCLIENT.indexOf('__GCLIENT__') >= 0) { $('socialBlock').style.display = 'none'; return; }
+    if (!(window.google && google.accounts && google.accounts.id)) { setTimeout(initGoogle, 350); return; }
+    google.accounts.id.initialize({ client_id: GCLIENT, callback: onGoogleCredential });
+    google.accounts.id.renderButton($('btnGoogleWrap'), { theme: 'outline', size: 'large', shape: 'pill', text: 'continue_with', width: 316 });
   }
   $('btnLogin').addEventListener('click', tryLogin);
   $('inPass').addEventListener('keydown', function (e) { if (e.key === 'Enter') tryLogin(); });
@@ -134,9 +171,12 @@
     inp.type = show ? 'text' : 'password';
     $('btnEye').textContent = show ? '🙈' : '👁';
   });
+  $('btnApple').addEventListener('click', function () {
+    $('loginErr').textContent = 'Login dengan Apple belum tersedia — pakai username & kata sandi dulu ya.';
+  });
   var t = findToken();
-  if (!t) { showForm(); return; }
-  loadApp(t).then(function (ok) { if (!ok) { clearTokens(); showForm(); } });
+  if (!t) { showForm(); initGoogle(); return; }
+  loadApp(t).then(function (ok) { if (!ok) { clearTokens(); showForm(); initGoogle(); } });
 })();
 </script>
 </body>
