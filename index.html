@@ -58,7 +58,6 @@
   .catCard .tt { display: block; font-size: 21px; font-weight: 700; color: #F2F3F0; }
   .catCard .ds { display: block; font-size: 14px; color: #9AA09C; margin-top: 3px; line-height: 1.45; }
   .catCard .chev { margin-left: auto; font-size: 22px; color: #9CAF83; flex: 0 0 auto; }
-  #endStatus { text-align: center; font-size: 13.5px; color: #9CAF83; min-height: 18px; margin: 14px 0 0; }
   /* ---------- fitur ---------- */
   .grid { max-width: 1060px; margin: 0 auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
   @media (max-width: 860px) { .grid { grid-template-columns: 1fr 1fr; } }
@@ -89,10 +88,8 @@
 <nav>
   <a class="brand" href="./">perencanaan</a>
   <div class="links">
-    <a href="#kategori">Tahunan</a>
-    <a href="#kategori">Bulanan</a>
-    <a href="#kategori">Tambahan</a>
     <a href="#fitur">Fitur</a>
+    <a href="#fitur">Cara kerja</a>
   </div>
   <div class="spacer"></div>
   <a class="navBtn ctaLogin" href="login.html">Masuk</a>
@@ -105,44 +102,10 @@
      dan estimasi kebutuhan — untuk perencanaan tahunan, bulanan, dan tambahan.</p>
   <div class="ctaRow">
     <a class="btnTeal ctaLogin" href="login.html">Masuk ke aplikasi</a>
-    <a class="btnLine" href="#kategori">Lihat kategori</a>
+    <a class="btnLine" href="#fitur">Lihat fitur</a>
   </div>
   <p class="fine">Masuk dengan username &amp; kata sandi, atau akun Google yang terdaftar.</p>
 </header>
-
-<section id="kategori">
-  <div class="secHead">
-    <h2 class="serif">Pilih kategorinya.</h2>
-    <p>Tiga jenis perencanaan berbagi satu daftar induk yang sama — persis seperti menu di layar awal aplikasi.</p>
-  </div>
-  <div class="cards">
-    <a class="catCard" href="login.html">
-      <span class="ic">📅</span>
-      <span><span class="tt">Data Perencanaan Tahunan</span>
-      <span class="ds">Perencanaan untuk satu tahun anggaran</span></span>
-      <span class="chev">›</span>
-    </a>
-    <a class="catCard" href="login.html">
-      <span class="ic">🗓️</span>
-      <span><span class="tt">Data Perencanaan Bulanan</span>
-      <span class="ds">Perencanaan kebutuhan per bulan</span></span>
-      <span class="chev">›</span>
-    </a>
-    <a class="catCard" href="login.html">
-      <span class="ic">➕</span>
-      <span><span class="tt">Data Perencanaan Tambahan</span>
-      <span class="ds">Perencanaan di luar rencana rutin</span></span>
-      <span class="chev">›</span>
-    </a>
-    <button type="button" class="catCard" id="btnEndSession">
-      <span class="ic">🚪</span>
-      <span><span class="tt">Akhiri Sesi</span>
-      <span class="ds">Keluar dari akun di perangkat ini</span></span>
-      <span class="chev">›</span>
-    </button>
-  </div>
-  <p id="endStatus"></p>
-</section>
 
 <section id="fitur">
   <div class="secHead">
@@ -213,13 +176,6 @@
     var ctas = document.querySelectorAll('.ctaLogin');
     for (var i = 0; i < ctas.length; i++) if (ctas[i].textContent.trim() === 'Masuk ke aplikasi') ctas[i].textContent = 'Buka aplikasi';
   }
-  document.getElementById('btnEndSession').addEventListener('click', function () {
-    try { localStorage.removeItem(TOKENKEY); localStorage.removeItem(SESSIONKEY); } catch (e) {}
-    try { sessionStorage.removeItem(TOKENKEY); sessionStorage.removeItem(SESSIONKEY); } catch (e) {}
-    document.getElementById('endStatus').textContent = 'Sesi sudah diakhiri di perangkat ini.';
-    var ctas2 = document.querySelectorAll('.ctaLogin');
-    for (var j = 0; j < ctas2.length; j++) if (ctas2[j].textContent.trim() === 'Buka aplikasi') ctas2[j].textContent = 'Masuk ke aplikasi';
-  });
 </script>
 </body>
 </html>
