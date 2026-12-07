@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data Perencanaan Obat — Login</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 18px;
+         font-family: "Segoe UI", system-ui, Arial, Helvetica, sans-serif; color: #3a2a24; position: relative;
+         background: radial-gradient(1100px 700px at 50% 0%, #4a3423 0%, #2e2019 55%, #1e150f 100%); }
+  .card { display: flex; width: 94%; max-width: 780px; overflow: hidden; position: relative;
+          background: #fbf7ec; border: 1px solid #e3d5b8; border-radius: 20px;
+          box-shadow: 0 30px 70px rgba(0, 0, 0, .5), 0 4px 18px rgba(0, 0, 0, .35);
+          animation: fadeUp .35s ease both; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: none; } }
+  .art { flex: 0 0 42%; background: #8a6a5a url('login-art.jpg') center / cover no-repeat; min-height: 560px; }
+  .panel { flex: 1 1 auto; padding: 36px 36px 28px; min-width: 0; }
+  h1 { font-family: Georgia, "Times New Roman", serif; font-size: 38px; font-weight: 700; letter-spacing: .14em;
+       color: #3a2a24; margin: 0; }
+  .dict { font-family: Georgia, "Times New Roman", serif; font-style: italic; font-size: 13px; color: #8a6a5a; margin: 6px 0 0; }
+  .sub { font-size: 13.5px; color: #7a675a; margin: 10px 0 20px; }
+  .socialBtn { width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px;
+    padding: 12px; margin-top: 10px; font-size: 15px; font-weight: 600; color: #3a2a24;
+    background: #fff; border: 1px solid #d8c9a8; border-radius: 999px; cursor: pointer;
+    box-shadow: 0 2px 8px rgba(58, 42, 36, .10); }
+  .socialBtn:hover { filter: brightness(.98); }
+  .socialBtn svg { flex: 0 0 auto; }
+  #btnGoogleWrap { margin-top: 10px; display: flex; justify-content: center; }
+  .orRow { display: flex; align-items: center; gap: 12px; margin: 18px 0 14px; color: #a08b74; font-size: 12px; font-weight: 700; letter-spacing: .12em; }
+  .orRow::before, .orRow::after { content: ""; flex: 1; height: 1px; background: #ddd0b2; }
+  input[type="text"], input[type="password"] { width: 100%; font-size: 15px; padding: 13px 14px;
+    background: #fffdf6; border: 1.5px solid #d8c9a8; border-radius: 10px;
+    color: #3a2a24; box-shadow: inset 0 1px 3px rgba(58, 42, 36, .06); }
+  input[type="text"]:focus, input[type="password"]:focus { border-color: #9c4a1f; outline: none; }
+  input::placeholder { color: #b3a189; }
+  .passWrap { position: relative; margin-top: 12px; }
+  .passWrap input { padding-right: 44px; }
+  #btnEye { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); background: transparent; border: none;
+            padding: 4px 6px; font-size: 17px; cursor: pointer; line-height: 1; }
+  .rememberRow { display: flex; align-items: center; gap: 9px; margin: 16px 0 0; font-size: 13.5px; font-weight: 600; color: #5d4a3d; cursor: pointer; }
+  .rememberRow input { appearance: none; -webkit-appearance: none; width: 42px; height: 24px; flex: 0 0 auto;
+    border-radius: 99px; background: #d8c9a8; border: none; margin: 0; padding: 0; position: relative; cursor: pointer;
+    box-shadow: inset 0 1px 3px rgba(58, 42, 36, .25); transition: background .2s ease; }
+  .rememberRow input::after { content: ""; position: absolute; width: 18px; height: 18px; border-radius: 50%;
+    background: #fffdf6; top: 3px; left: 3px; box-shadow: 0 1px 3px rgba(0, 0, 0, .25); transition: left .2s ease; }
+  .rememberRow input:checked { background: #9c4a1f; }
+  .rememberRow input:checked::after { left: 21px; }
+  #loginErr { color: #a02318; font-size: 13px; min-height: 18px; margin: 10px 0 0; }
+  #btnLogin { width: 100%; margin-top: 16px; padding: 13px; font-size: 16px; font-weight: bold; border: none; border-radius: 10px;
+    background: #9c4a1f; color: #fdf6e3; cursor: pointer; letter-spacing: .04em;
+    box-shadow: 0 6px 16px rgba(156, 74, 31, .35); }
+  #btnLogin:hover { background: #b55627; }
+  #btnLogin:disabled { opacity: .6; cursor: wait; }
+  .gate { margin: 18px 0 0; font-size: 11.5px; color: #a08b74; text-align: center; }
+  #wait { text-align: center; color: #5d4a3d; font-size: 14.5px; padding: 30px 0; }
+  @media (max-width: 640px) {
+    .card { flex-direction: column; max-width: 420px; }
+    .art { flex: 0 0 190px; min-height: 190px; width: 100%; }
+    .panel { padding: 26px 24px 22px; }
+    h1 { font-size: 32px; }
+  }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="art" role="img" aria-label="Kolase estetika farmasi: pil, kapsul, dan peralatan laboratorium klasik"></div>
+  <div class="panel">
+  <div id="wait">⏳ Memeriksa sesi…</div>
+  <div id="form" style="display:none">
+    <h1>Login</h1>
+    <p class="dict">perencanaan / (n.) — daftar kebutuhan obat &amp; alkes, disusun sebelum dibelanjakan.</p>
+    <p class="sub">Selamat datang kembali — masuk untuk membuka Data Perencanaan Obat.</p>
+    <div id="socialBlock">
+      <div id="btnGoogleWrap"></div>
+      <button type="button" class="socialBtn" id="btnApple">
+        <svg width="17" height="20" viewBox="0 0 384 512" aria-hidden="true"><path fill="#111" d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z"/></svg>
+        <span>Continue with Apple</span>
+      </button>
+      <div class="orRow">OR</div>
+    </div>
+    <input type="text" id="inUser" autocomplete="username" placeholder="Username">
+    <div class="passWrap">
+      <input type="password" id="inPass" autocomplete="current-password" placeholder="Kata Sandi">
+      <button type="button" id="btnEye" aria-label="Tampilkan kata sandi">👁</button>
+    </div>
+    <label class="rememberRow" for="chkRemember"><input type="checkbox" id="chkRemember" checked><span>Remember me</span></label>
+    <p id="loginErr"></p>
+    <button type="button" id="btnLogin">Login</button>
+    <p class="gate">🔒 Halaman ini hanya gerbang login — aplikasi &amp; data dimuat dari server setelah kamu masuk.</p>
+  </div>
+  </div>
+</div>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script>
+(function () {
+  'use strict';
+  var BRIDGE = 'https://script.google.com/macros/s/AKfycbwh9-9qjs2qHupFj9b-uvXrfZCx0u0VYt3yzwEIYa4KPYXbU2HCO9RHAA-rNyu_F9wOAw/exec';
+  var GCLIENT = '710663989042-e2b27unfgb6f989d653mahbjkjirf6vf.apps.googleusercontent.com';
+  var TOKENKEY = 'dataPerencanaanToken.v1';
+  var SESSIONKEY = 'dataPerencanaanSession.v1';
+  function $(id) { return document.getElementById(id); }
+  function post(body) {
+    return fetch(BRIDGE, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json(); });
+  }
+  function writeApp(html) { document.open(); document.write(html); document.close(); }
+  function showForm() { $('wait').style.display = 'none'; $('form').style.display = 'block'; }
+  function clearTokens() {
+    try { localStorage.removeItem(TOKENKEY); localStorage.removeItem(SESSIONKEY); } catch (e) {}
+    try { sessionStorage.removeItem(TOKENKEY); sessionStorage.removeItem(SESSIONKEY); } catch (e) {}
+  }
+  function findToken() {
+    try { var t = localStorage.getItem(TOKENKEY); if (t) return t; } catch (e) {}
+    try { var t2 = sessionStorage.getItem(TOKENKEY); if (t2) return t2; } catch (e) {}
+    try { var s = JSON.parse(localStorage.getItem(SESSIONKEY) || 'null'); if (s && s.token) return s.token; } catch (e) {}
+    try { var s2 = JSON.parse(sessionStorage.getItem(SESSIONKEY) || 'null'); if (s2 && s2.token) return s2.token; } catch (e) {}
+    return '';
+  }
+  function loadApp(token) {
+    return post({ action: 'app', token: token }).then(function (res) {
+      if (res && res.ok && res.html) { writeApp(res.html); return true; }
+      return false;
+    }).catch(function () { return false; });
+  }
+  function acceptToken(token) {
+    try {
+      if ($('chkRemember').checked) { localStorage.setItem(TOKENKEY, token); sessionStorage.removeItem(TOKENKEY); }
+      else { sessionStorage.setItem(TOKENKEY, token); localStorage.removeItem(TOKENKEY); }
+    } catch (e) {}
+    $('loginErr').style.color = '#40545f';
+    $('loginErr').textContent = 'Berhasil masuk — memuat aplikasi …';
+    loadApp(token).then(function (ok) {
+      if (!ok) { $('loginErr').style.color = ''; $('loginErr').textContent = 'Gagal memuat aplikasi dari server. Coba lagi.'; }
+    });
+  }
+  function tryLogin() {
+    var u = $('inUser').value.trim(), p = $('inPass').value;
+    if (!u || !p) { $('loginErr').textContent = 'Isi username dan kata sandi dulu.'; return; }
+    var b = $('btnLogin');
+    b.disabled = true; $('loginErr').textContent = 'Memeriksa ke server …';
+    post({ action: 'login', user: u, pass: p }).then(function (res) {
+      b.disabled = false;
+      if (res && res.ok && res.token) { acceptToken(res.token); }
+      else { $('loginErr').textContent = (res && res.error) || 'Username atau kata sandi salah. Coba lagi.'; }
+    }).catch(function () {
+      b.disabled = false;
+      $('loginErr').textContent = 'Tidak dapat terhubung ke server. Periksa internet, lalu coba lagi.';
+    });
+  }
+  function onGoogleCredential(resp) {
+    if (!resp || !resp.credential) return;
+    $('loginErr').style.color = '#40545f';
+    $('loginErr').textContent = 'Memeriksa akun Google ke server …';
+    post({ action: 'googlelogin', idtoken: resp.credential }).then(function (res) {
+      if (res && res.ok && res.token) { acceptToken(res.token); }
+      else { $('loginErr').style.color = ''; $('loginErr').textContent = (res && res.error) || 'Login Google gagal. Coba lagi.'; }
+    }).catch(function () {
+      $('loginErr').style.color = '';
+      $('loginErr').textContent = 'Tidak dapat terhubung ke server. Periksa internet, lalu coba lagi.';
+    });
+  }
+  function initGoogle() {
+    if (!GCLIENT || GCLIENT.indexOf('__GCLIENT__') >= 0) { $('socialBlock').style.display = 'none'; return; }
+    if (!(window.google && google.accounts && google.accounts.id)) { setTimeout(initGoogle, 350); return; }
+    google.accounts.id.initialize({ client_id: GCLIENT, callback: onGoogleCredential });
+    google.accounts.id.renderButton($('btnGoogleWrap'), { theme: 'outline', size: 'large', shape: 'pill', text: 'continue_with', width: 316 });
+  }
+  $('btnLogin').addEventListener('click', tryLogin);
+  $('inPass').addEventListener('keydown', function (e) { if (e.key === 'Enter') tryLogin(); });
+  $('inUser').addEventListener('keydown', function (e) { if (e.key === 'Enter') tryLogin(); });
+  $('btnEye').addEventListener('click', function () {
+    var inp = $('inPass'), show = inp.type === 'password';
+    inp.type = show ? 'text' : 'password';
+    $('btnEye').textContent = show ? '🙈' : '👁';
+  });
+  $('btnApple').addEventListener('click', function () {
+    $('loginErr').textContent = 'Login dengan Apple belum tersedia — pakai username & kata sandi dulu ya.';
+  });
+  var t = findToken();
+  if (!t) { showForm(); initGoogle(); return; }
+  loadApp(t).then(function (ok) { if (!ok) { clearTokens(); showForm(); initGoogle(); } });
+})();
+</script>
+</body>
+</html>
